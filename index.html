@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Friction Report</title>
+<meta name="claude:search" content="A research blog tracking studies and news on cognitive surrender, the habit of accepting AI output without checking it. Readers browse a pillar essay, a weekly news digest, a sortable evidence tracker of studies, a deep dive and a build log linking findings to product design. Styled like a weekly newspaper leader page with a red tab, serif headlines and ruled panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a serious research publication for founders, investors and knowledge workers
+   IDEA a weekly newspaper's leader page: red tab, serif heads, ruled panels, every claim footnoted
+   PICTURE a diverging bar chart: what AI help adds while you use it vs what it costs when you work alone
+   COLOUR white ground, ink #121212, red #e3120b for losses and the tab, slate #2e6f8e for gains, pale #e3ecf0 panels
+   TYPE Source Serif 4 600 display + Inter text
+   LAYOUT laptop: title row, chart full width beneath; phone: stacked title, chart, then lists */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#555b61,#9fb0ba);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb3d4);--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#cfd8dd,#2a3a43)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+a{color:var(--slate)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.scroll{overflow-x:auto}
+.src{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+.mast .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:10px}
+.tab{background:var(--red);color:#fff;font:700 20px/1 "Source Serif 4",Georgia,serif;padding:10px 12px 9px;text-decoration:none;letter-spacing:-.01em}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav a{color:var(--ink);text-decoration:none;font-size:14.5px;padding:10px 10px;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--rule)}
+.nav a[aria-current=page]{border-color:var(--red);font-weight:600}
+.nav a:focus-visible,.chip:focus-visible,th button:focus-visible,input:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+@media(max-width:600px){.mast{position:static}.nav{flex-basis:100%}.nav a{padding:8px 7px;font-size:14px}}
+</style>
+<header class="mast">
+  <div class="wrap">
+    <a class="tab" href="#home">The Friction Report</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#home">Home</a>
+      <a href="#pillar">Start here</a>
+      <a href="#digest-1">Weekly digest</a>
+      <a href="#tracker">Evidence tracker</a>
+      <a href="#deep-dive-1">Deep dive</a>
+      <a href="#build-log-1">Build log</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.hero h1{font-size:clamp(34px,4.6vw,52px)}
+.hero p{margin:0;font-size:17px;color:var(--mute);max-width:60ch}
+.chart{margin-top:22px}
+.chart h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:6px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.rows{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.row b{display:block;font-weight:600;font-size:15px}
+.row span{font-size:13.5px;color:var(--mute)}
+.track{position:relative;height:56px}
+.track::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--ink)}
+.bar{position:absolute;height:20px;display:flex;align-items:center;font-size:13.5px;font-weight:600;white-space:nowrap}
+.bar.g{left:50%;background:var(--slate);top:6px}
+.bar.l{right:50%;background:var(--red);top:30px}
+.bar.g em,.bar.l em{font-style:normal;position:absolute;color:var(--ink)}
+.bar.g em{left:calc(100% + 6px)}
+.bar.l em{right:calc(100% + 6px)}
+.bar.g em.in{left:auto;right:8px;color:#fff}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(15em + 16px);margin-top:6px}
+.posts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.plist a{display:block;text-decoration:none;color:var(--ink);padding:16px 0;border-bottom:1px solid var(--rule)}
+.plist a:hover h3{text-decoration:underline}
+.plist h3{font-size:23px;margin:4px 0 6px}
+.plist p{margin:0;color:var(--mute)}
+.kind{font-size:13.5px;color:var(--red);font-weight:600}
+.aside{background:var(--panel);padding:22px}
+.aside h3{font-size:22px;margin-bottom:10px}
+.aside p{margin:0 0 12px}
+.big{font:700 clamp(44px,6vw,64px)/1 "Source Serif 4",Georgia,serif;color:var(--slate)}
+@media(max-width:900px){.hero,.posts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:6px}.axis{margin-left:0}}
+</style>
+<section data-view="home" class="band">
+  <div class="wrap">
+    <div class="hero">
+      <h1>The research on cognitive surrender, tracked weekly</h1>
+      <p>Each week I follow new studies and news on how AI is changing the way knowledge workers think, check every claim against its source, and say what each finding means for a tool that keeps people thinking.</p>
+    </div>
+    <div class="chart">
+      <h2>AI help lifts the task you do with it. The cost shows up when you work alone.</h2>
+      <div class="legend"><span><i style="background:var(--slate)"></i>While using AI, or when the AI is right</span><span><i style="background:var(--red)"></i>Afterwards without AI, or when the AI is wrong</span></div>
+      <div class="rows" id="gapRows"></div>
+      <div class="axis"><span>Worse than no-AI baseline</span><span>Better</span></div>
+      <p class="src">Change versus a no-AI comparison group. Bastani et al. figures are % changes in scores; the Wharton and Anthropic figures are percentage points. Units differ, so compare direction and rough size, not exact lengths. Sources: <a href="#tracker">evidence tracker</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section data-view="home" class="band" style="padding-top:0">
+  <div class="wrap posts">
+    <div class="plist">
+      <a href="#pillar"><span class="kind">Start here · 9 Dec 2026</span><h3>Cognitive surrender: the quiet risk inside the AI-assisted workday</h3><p>What it is, how it differs from healthy offloading, what the best studies show, and who is most exposed.</p></a>
+      <a href="#digest-1"><span class="kind">Weekly digest · Issue 1</span><h3>A sceptical Nature review, new school trials and employers ranking judgement over AI skills</h3><p>Five stories from 24 Nov to 7 Dec 2026, each with what it means for product design.</p></a>
+      <a href="#deep-dive-1"><span class="kind">Deep dive</span><h3>Is AI making us dumber? Two bodies of evidence that are both right</h3><p>Why a review finding little proof of decline and a run of deskilling studies don't contradict each other.</p></a>
+      <a href="#build-log-1"><span class="kind">Build log · 1</span><h3>Six design principles, each traced to a study</h3><p>How the evidence becomes features in a metacognitive feedback layer for LLM work.</p></a>
+    </div>
+    <div class="aside">
+      <h3>Evidence tracker</h3>
+      <div class="big" id="trackCount">13</div>
+      <p>studies and reports logged so far, with sample size, method, strength of evidence and the product implication of each.</p>
+      <p><a href="#tracker">Open the tracker</a></p>
+      <h3 style="margin-top:18px">How this blog works</h3>
+      <p>Every item gets three lines: what happened, why it matters for knowledge workers, and what it means for the product. Every number links to its source. Counter-evidence gets equal space.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLE SHARED -->
+<style>
+.art{max-width:760px;margin:0 auto}
+.art h1{font-size:clamp(32px,4.4vw,48px);margin:8px 0 14px}
+.dek{font-size:19px;color:var(--mute);margin:0 0 18px;font-family:"Source Serif 4",Georgia,serif}
+.by{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0;margin-bottom:24px}
+.art h2{font-size:27px;margin:34px 0 10px}
+.art h3{font-size:21px;margin:22px 0 6px}
+.art p,.art li{max-width:68ch}
+.art ul,.art ol{padding-left:1.2em}
+.art li{margin-bottom:8px}
+.box{background:var(--panel);padding:18px 20px;margin:22px 0}
+.box h3{margin-top:0}
+.box p:last-child{margin-bottom:0}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:20px 0;border-top:2px solid var(--ink)}
+.vs div{padding:14px 16px 14px 0}
+.vs div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.vs h3{margin:0 0 6px;font-size:20px}
+.vs p{margin:0;font-size:15.5px}
+@media(max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.vs div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0}}
+</style>
+
+<!-- PILLAR -->
+<section data-view="pillar" class="band" hidden>
+  <article class="art wrap">
+    <span class="kind">Start here</span>
+    <h1>Cognitive surrender: the quiet risk inside the AI-assisted workday</h1>
+    <p class="dek">The danger isn't that AI makes mistakes. It's that fluent answers stop us checking, and the skills we need to check them fade with disuse.</p>
+    <div class="by">9 December 2026 · Written by the founder of Second Thought (working name), a metacognitive feedback tool for LLM users</div>
+
+    <p><strong>The short version:</strong> across experiments with students, developers and the general public, people who lean on AI do better while the AI is right and worse when it is wrong or taken away. They also tend not to notice. The effect depends heavily on how the tool is designed and used, which makes it a design problem we can solve, not just a habit to lecture people about.</p>
+
+    <h2>Offloading is fine. Surrender is the problem.</h2>
+    <p>Handing work to a tool is as old as the calculator. Researchers call it <em>cognitive offloading</em>: you delegate a step but still own the answer. In January 2026, Wharton researchers Steven Shaw and Gideon Nave named the failure mode that sits beyond it. In <a href="https://papers.ssrn.com/abstract=6097646">their Tri-System Theory paper</a>, AI becomes "System 3", a source of reasoning outside the brain alongside Kahneman's fast System 1 and slow System 2. <em>Cognitive surrender</em> is when System 3's answer replaces both your intuition and your deliberation, and you adopt it with little scrutiny.</p>
+    <p>Engineer Addy Osmani, who works on Claude Code at Anthropic, gave the most practical test in <a href="https://addyosmani.com/blog/cognitive-surrender/">his May 2026 essay</a>: if the AI's output has quietly become your output and you feel there is nothing left to check, you have crossed the line.</p>
+
+    <h2>What the strongest evidence shows</h2>
+    <ol>
+      <li><strong>People follow AI when it's wrong, and feel more confident.</strong> Across three preregistered experiments (1,372 people, about 9,600 reasoning puzzles), Shaw and Nave secretly varied whether the AI was right. Compared with working alone, accuracy rose about 25 points with a correct AI and fell about 15 points with a faulty one, and using AI raised people's confidence even after errors. <span class="src">(<a href="https://thedecisionlab.com/insights/technology/when-ai-becomes-part-of-how-we-reason">summary</a>)</span></li>
+      <li><strong>Unguarded AI help can cost you the skill.</strong> In a field experiment with nearly 1,000 high-school maths students, a plain ChatGPT-style tutor improved practice scores by 48% but cut later exam scores by 17%. A tutor with learning guardrails improved practice by 127% with no exam penalty. <span class="src">(<a href="https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/">Bastani et al., PNAS 2025</a>)</span></li>
+      <li><strong>Developers learn less, and debugging suffers most.</strong> In Anthropic's randomised trial of 52 engineers learning an unfamiliar Python library, the AI group scored 50% on a follow-up quiz against 67% for those who coded by hand, and saved no significant time. The biggest gap was in debugging, the very skill needed to supervise AI code. <span class="src">(<a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Shen &amp; Tamkin, 2026</a>)</span></li>
+      <li><strong>Trust in AI predicts less critical thinking at work.</strong> In a survey of 319 knowledge workers describing 936 real tasks, higher confidence in AI went with less critical thinking, while higher confidence in one's own ability went with more. <span class="src">(<a href="https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/">Lee et al., Microsoft Research &amp; CMU, CHI 2025</a>)</span></li>
+      <li><strong>Routine use may compound.</strong> A survey of 299 STEM students at five universities found that trusting, routine AI users reported lower reflection and critical thinking. The authors describe a possible "cognitive debt cycle". <span class="src">(<a href="https://arxiv.org/abs/2601.22430">Choudhuri et al., Oregon State, 2026</a>)</span></li>
+    </ol>
+
+    <h2>Who is most exposed</h2>
+    <p>The risk is not spread evenly. The studies point to the same profile again and again: people who <strong>trust AI highly</strong>, people with <strong>lower confidence in the task</strong>, <strong>novices</strong> still building a skill, and, surprisingly, people with <strong>tech-savvy, risk-tolerant traits</strong> that STEM culture rewards. In other words, the most enthusiastic and productive-looking users may be the most at risk.</p>
+
+    <h2>What doesn't work, and what might</h2>
+    <div class="vs">
+      <div><h3>Weak on its own</h3><p>Telling people about the risk. In one course experiment with 773 students, watching and discussing a video on cognitive offloading made no difference to later AI use (43% vs 45%). <span class="src">(<a href="https://www.chronicle.com/article/are-students-turning-away-from-ai">Chronicle of Higher Education</a>)</span> Blanket "human in the loop" sign-offs also tend to slide into rubber-stamping under volume.</p></div>
+      <div><h3>Promising</h3><p>Guardrails built into the tool (Bastani's tutor), thinking before prompting (MIT Media Lab participants who wrote unaided first did better when they later switched to AI), and use patterns that ask for explanations rather than finished code (the higher-scoring groups in Anthropic's study).</p></div>
+    </div>
+
+    <h2>Why this matters now</h2>
+    <p>Employers have noticed. In Lumina Foundation and Gallup's December 2026 survey, 68% of hiring managers rated critical thinking very important against 30% for AI tool skills, and nearly half said critical thinkers are hard to find. <span class="src">(<a href="https://news.gallup.com/poll/716915/changing-hiring-human-skills-valued.aspx">Gallup</a>)</span> If judgement is the scarce skill and current tools quietly wear it down, there is room for a tool built the other way round. That is what this blog follows, week by week.</p>
+  </article>
+</section>
+
+<!-- DIGEST -->
+<style>
+.item{border-top:2px solid var(--ink);padding-top:14px;margin-top:28px}
+.item h2{margin-top:4px}
+.three{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 16px;margin:12px 0}
+.three dt{font-weight:600;font-size:14.5px;color:var(--mute)}
+.three dd{margin:0}
+.three dt.p{color:var(--red)}
+.check{width:100%;border-collapse:collapse;font-size:15px}
+.check th,.check td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.ok{color:var(--slate);font-weight:600;white-space:nowrap}
+.no{color:var(--red);font-weight:600;white-space:nowrap}
+@media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}.three dd{margin-bottom:8px}}
+</style>
+<section data-view="digest-1" class="band" hidden>
+  <article class="art wrap">
+    <span class="kind">Weekly digest · Issue 1 · 24 Nov – 7 Dec 2026</span>
+    <h1>A sceptical Nature review, new school trials and employers ranking judgement over AI skills</h1>
+    <p class="dek">Five stories, three lines each, with one question running through them: does the evidence say AI erodes thinking, or that badly designed AI does?</p>
+    <div class="by">Published 9 December 2026 · Every item checked against its primary source or the closest available report</div>
+
+    <div class="item"><span class="kind">Review · 24 Nov</span><h2>Nature Human Behaviour review finds thin evidence for the scariest claims</h2>
+      <dl class="three"><dt>What happened</dt><dd>A review led by Christopher Summerfield of the UK AI Security Institute weighed eight popular fears about AI, including that it undermines our cognitive abilities, and found limited evidence for their strongest versions so far. Research is still early.</dd>
+      <dt>Why it matters</dt><dd>It's the best counterweight to alarmist coverage. Sweeping claims of decline aren't supported. Narrower, task-specific skill effects are a separate question (see the deep dive).</dd>
+      <dt class="p">For the product</dt><dd>Don't sell fear. Position the tool as protecting specific, measurable skills in specific workflows, not as a cure for "AI brain rot".</dd></dl>
+      <p class="src">Source: <a href="https://aiweekly.co/alerts/uk-aisi-review-finds-limited-evidence-for-ai-harm-narratives">report on the review</a>, Nature Human Behaviour, 24 Nov 2026</p></div>
+
+    <div class="item"><span class="kind">Trials · 27 Nov</span><h2>England's Education Endowment Foundation launches three AI trials on offloading</h2>
+      <dl class="three"><dt>What happened</dt><dd>The EEF opened recruitment for three randomised trials in state secondary schools, testing what pupils learn and remember after handing recall, planning or reasoning to AI. One, run by Verian, compares Google Gemini's Guided Learning mode with usual homework support. The first sign-up deadline is 22 January.</dd>
+      <dt>Why it matters</dt><dd>"Guided" vs "open" AI is now being tested head to head at scale, with delayed retention as the outcome. Workplace evidence will follow the same logic.</dd>
+      <dt class="p">For the product</dt><dd>Measure retention and unaided performance later, not satisfaction in the moment. Plan a delayed "can you still do it?" check into the product's metrics.</dd></dl>
+      <p class="src">Source: <a href="https://www.edtechinnovationhub.com/news/eef-recruits-schools-to-test-what-students-learn-and-remember-after-using-ai">EdTech Innovation Hub</a></p></div>
+
+    <div class="item"><span class="kind">News analysis · 30 Nov</span><h2>Al Jazeera asks whether AI will make us stupid</h2>
+      <dl class="three"><dt>What happened</dt><dd>A long read brings together neuroscientists and education researchers. Georgetown's Adam Green describes AI as a tempting trade-off that's hard to refuse. Others stress that young people without deep knowledge are most exposed, and that outcomes depend on how the tool is used.</dd>
+      <dt>Why it matters</dt><dd>Mainstream framing is moving from "is AI good or bad" to "who uses it how". That's the framing a metacognitive product needs.</dd>
+      <dt class="p">For the product</dt><dd>Personalise friction by expertise: more scaffolding for novices in a domain, lighter touch for experts verifying their own work.</dd></dl>
+      <p class="src">Source: <a href="https://www.aljazeera.com/economy/2026/11/30/will-ai-make-us-stupid-some-studies-already-point-to-declining-cognition">Al Jazeera</a></p></div>
+
+    <div class="item"><span class="kind">Survey · 2 Dec</span><h2>Employers rank critical thinking far above AI tool skills</h2>
+      <dl class="three"><dt>What happened</dt><dd>Lumina Foundation and Gallup's "What Employers Value" study: 83% of hiring managers rate communication very important, 68% critical thinking and 30% AI tool use. Critical thinking is the hardest skill to find in entry-level hires.</dd>
+      <dt>Why it matters</dt><dd>The labour market is pricing judgement above prompting. That's a demand signal for anything that builds or proves judgement.</dd>
+      <dt class="p">For the product</dt><dd>A buyer story for employers: a "judgement record" showing how often a user challenged, verified or corrected AI output could become a valued signal.</dd></dl>
+      <p class="src">Source: <a href="https://news.gallup.com/poll/716915/changing-hiring-human-skills-valued.aspx">Gallup</a></p></div>
+
+    <div class="item"><span class="kind">Field report · 5 Dec</span><h2>At Harvard, students using AI chose to check their work rather than skip it</h2>
+      <dl class="three"><dt>What happened</dt><dd>In a small pilot (about two dozen linear algebra students), one group worked with human tutors and another alone with optional AI. Researchers say the data is limited, but the human-tutor group appeared to do better. The AI groups saved no time because most tried problems first and used AI to check. A larger study is planned for spring. Penn State is piloting a physics tutor built not to give answers.</dd>
+      <dt>Why it matters</dt><dd>Students who had learned about offloading kept themselves in the loop. That shows the behaviour can be learned, though the sample is tiny.</dd>
+      <dt class="p">For the product</dt><dd>Make "attempt first, then check" the default path, and make it cost no extra time.</dd></dl>
+      <p class="src">Source: <a href="https://www.thestar.com.my/tech/tech-news/2026/12/05/ai-can-do-the-math-for-you-can-it-teach-you-to-do-it-yourself">The New York Times, via The Star</a></p></div>
+
+    <div class="box">
+      <h3>Verification log: checking the AI summaries I started from</h3>
+      <p>This issue began from an AI search summary. In keeping with this blog's subject, here's what held up and what didn't.</p>
+      <div class="scroll"><table class="check">
+        <tr><th>Claim in the AI summary</th><th>Result</th><th>Note</th></tr>
+        <tr><td>Addy Osmani is an Anthropic engineer</td><td class="ok">Confirmed</td><td>His own site lists him as Member of Technical Staff at Anthropic, working on Claude Code. I had doubted this at first, which shows checking cuts both ways.</td></tr>
+        <tr><td>Wharton participants accepted a wrong AI answer "nearly 80% of the time"</td><td class="no">Not confirmed</td><td>I couldn't find that figure in the abstract or summaries I read. I report the verified effect instead: about +25 points when the AI was right, about −15 when it was wrong.</td></tr>
+        <tr><td>Harvard students "primed" on risks didn't save time</td><td class="ok">Confirmed, with caveat</td><td>True, but the pilot had about 24 students and researchers call the data messy.</td></tr>
+        <tr><td>Anthropic coding study: 50% vs 67% quiz scores, debugging hit hardest</td><td class="ok">Confirmed</td><td>Matches Anthropic's published write-up (p = 0.01).</td></tr>
+        <tr><td>The EEF trials are run by Verian, BIT and Leeds/UCL</td><td class="no">Partly confirmed</td><td>Only Verian's role was confirmed in the sources I read.</td></tr>
+      </table></div>
+    </div>
+  </article>
+</section>
+
+<!-- TRACKER -->
+<style>
+.tk-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.tk-head h1{font-size:clamp(32px,4.4vw,46px)}
+.tk-head p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.chip{font:500 14px Inter,sans-serif;padding:10px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,280px);margin-left:auto}
+table.tk{width:100%;border-collapse:collapse;font-size:14.5px}
+.tk th{text-align:left;border-bottom:1px solid var(--ink);padding:0}
+.tk th button{all:unset;cursor:pointer;display:block;padding:10px 10px 10px 0;font-weight:600}
+.tk td{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.tk td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk .t{font-weight:600}
+.tk .imp{color:var(--red)}
+.str{white-space:nowrap;font-size:13.5px}
+.empty{padding:20px 0;color:var(--mute)}
+@media(max-width:600px){table.tk{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}#q{margin-left:0;width:100%}}
+</style>
+<section data-view="tracker" class="band" hidden>
+  <div class="wrap">
+    <div class="tk-head">
+      <div><span class="kind">Evidence tracker · updated 9 Dec 2026</span><h1>Every study, one table</h1>
+      <p>Sort by any column, filter by domain or search. "Strength" reflects the design: an experiment beats a survey, and a peer-reviewed paper beats a preprint.</p></div>
+    </div>
+    <div class="tools" id="chips"></div>
+    <div class="scroll"><table class="tk stack" id="tk"><thead><tr>
+      <th><button data-k="study">Study</button></th><th><button data-k="year">Year</button></th><th><button data-k="domain">Domain</button></th><th><button data-k="design">Design</button></th><th><button data-k="n">N</button></th><th>Key finding</th><th><button data-k="rank">Strength</button></th><th>Product implication</th></tr></thead><tbody></tbody></table></div>
+    <p class="empty" id="none" hidden>No studies match that filter.</p>
+  </div>
+</section>
+
+<!-- DEEP DIVE -->
+<section data-view="deep-dive-1" class="band" hidden>
+  <article class="art wrap">
+    <span class="kind">Deep dive</span>
+    <h1>Is AI making us dumber? Two bodies of evidence that are both right</h1>
+    <p class="dek">A major review says the evidence for cognitive decline is thin. A run of experiments shows real skill loss. They're answering different questions.</p>
+    <div class="by">9 December 2026</div>
+
+    <p><strong>Bottom line:</strong> there is little evidence that AI lowers general intelligence, and good evidence that it can stop people <em>acquiring and keeping specific skills</em>, depending on how it's designed. For a product, the second finding is the one that matters, and it's also the more hopeful one.</p>
+
+    <h2>The sceptical case</h2>
+    <p>The Nature Human Behaviour review led by Christopher Summerfield found limited support for the strongest stories of harm, cognitive decline among them. A separate 2026 review in <em>Trends in Cognitive Sciences</em> (Cash, Kelly, Macnamara and Risko) argues something similar: offloading to AI can get in the way of learning skills, but basic cognitive abilities may be more resilient than the headlines suggest. Correlational studies such as Gerlich's 2025 survey of 666 people, which linked heavy AI use to lower critical-thinking scores, can't tell us which causes which.</p>
+
+    <h2>The deskilling case</h2>
+    <p>The experiments are narrower but harder to dismiss because they randomise. Bastani's maths tutor study and Anthropic's coding study both show people doing <em>worse on their own</em> after learning with unrestricted AI. MIT Media Lab's EEG study of 54 essay writers (a preprint, still small) found the weakest brain connectivity in the ChatGPT group and poorer recall of their own essays.</p>
+
+    <h2>How to reconcile them</h2>
+    <div class="vs">
+      <div><h3>What the review measures</h3><p>Broad abilities across whole populations: reasoning, memory and attention in general.</p></div>
+      <div><h3>What the experiments measure</h3><p>Whether a person can do one specific task unaided after learning it with AI.</p></div>
+    </div>
+    <p>Both can be true at once. Your general intelligence may be fine while your ability to debug async Python, draft a contract clause or read an ECG never fully forms. For knowledge workers, that task-level skill is what keeps them employable and able to supervise AI.</p>
+
+    <h2>The variable that matters most: design</h2>
+    <p>In nearly every experiment, <em>how</em> AI was used decided the outcome. Bastani's guarded tutor avoided the exam penalty. In Anthropic's study, participants who asked conceptual questions or requested explanations kept more of the skill than those who delegated the code. In the MIT study, writing unaided first and then using AI went better than the reverse. "Does AI harm thinking?" is the wrong question. The useful one is <strong>which interaction design, for which task, for which user</strong>.</p>
+
+    <div class="box"><h3>What I'll watch next</h3><p>Results from the EEF trials (guided vs open AI, with delayed retention). Anthropic's and Harvard's follow-up studies. Any workplace RCT that measures unaided performance weeks later. That's the missing piece for knowledge work.</p></div>
+  </article>
+</section>
+
+<!-- BUILD LOG -->
+<style>
+.prin{counter-reset:p;display:grid;gap:0;margin:20px 0}
+.prin>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;border-top:1px solid var(--rule);padding:16px 0}
+.prin h3{margin:0 0 4px;font-size:20px}
+.prin p{margin:0;font-size:15.5px}
+.prin .ev{font-size:14.5px;color:var(--mute);border-left:3px solid var(--slate);padding-left:12px}
+@media(max-width:600px){.prin>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section data-view="build-log-1" class="band" hidden>
+  <article class="art wrap">
+    <span class="kind">Build log · 1</span>
+    <h1>Six design principles, each traced to a study</h1>
+    <p class="dek">Second Thought (working name) is a feedback layer that sits beside the LLMs people already use. Here is how the research becomes the first set of features.</p>
+    <div class="by">9 December 2026 · Concept stage, no users yet</div>
+
+    <p>The goal isn't to make AI use harder. It's to put friction exactly where the evidence says judgement erodes and nowhere else, so that people keep the speed and keep their skills.</p>
+
+    <div class="prin" id="prin"></div>
+
+    <h2>What I'm deliberately not doing</h2>
+    <ul>
+      <li><strong>No lectures.</strong> Awareness alone didn't change behaviour in the 773-student course experiment. Every nudge sits inside the workflow, at the moment of decision.</li>
+      <li><strong>No blanket approval screens.</strong> Friction on every output turns into rubber-stamping. The tool spends friction where stakes and novelty are high.</li>
+      <li><strong>No surveillance of employees.</strong> The reflection data belongs to the user first. Any team view is opt-in and shows patterns, not transcripts.</li>
+    </ul>
+    <div class="box"><h3>Next build log</h3><p>A clickable prototype of principle 1 (hypothesis first) and principle 3 (explain it back), and the first five people I'm asking to try it.</p></div>
+  </article>
+</section>
+</main>
+
+<style>
+footer{background:var(--panel);margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:26px;font-size:14px;color:var(--mute)}
+footer b{color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:18px}
+</style>
+<footer><div class="wrap"><div><b>The Friction Report</b><br>Research notes behind Second Thought, a metacognitive feedback tool for knowledge workers.</div><div>Sources linked in every entry. Corrections welcome.<br>Updated weekly.</div></div></footer>
+
+<script>
+{
+const gap=[
+ {s:"Maths tutor, no guardrails",d:"Bastani et al., ~1,000 students",g:48,l:17,gu:"+48% practice",lu:"−17% exam"},
+ {s:"Maths tutor with guardrails",d:"Bastani et al., same trial",g:127,l:0,gu:"+127% practice",lu:"no exam penalty"},
+ {s:"Reasoning puzzles",d:"Shaw & Nave, 1,372 people",g:25,l:15,gu:"+25 pts, AI right",lu:"−15 pts, AI wrong"},
+ {s:"Learning a coding library",d:"Anthropic RCT, 52 engineers",g:0,l:17,gu:"no real time saved",lu:"−17 pts quiz"}
+];
+const M=130;
+document.getElementById('gapRows').innerHTML=gap.map(r=>`<div class="row"><div><b>${r.s}</b><span>${r.d}</span></div><div class="track"><div class="bar g" style="width:${r.g/M*50}%"><em class="${r.g>70?'in':''}">${r.gu}</em></div><div class="bar l" style="width:${r.l/M*50}%"><em>${r.lu}</em></div></div></div>`).join('');
+
+const R={"Experiment (RCT)":3,"Experiment (preprint)":2,"Survey":1,"Review":2,"Report":1,"Pilot":0,"Trial (ongoing)":0};
+const T=[
+ {study:"Thinking—Fast, Slow, and Artificial",by:"Shaw & Nave, Wharton",u:"https://papers.ssrn.com/abstract=6097646",year:2026,domain:"General",design:"Experiment (preprint)",n:1372,f:"With a hidden right or wrong AI, accuracy moved about +25 / −15 points vs. no AI. Confidence rose even after errors. Higher trust and lower need for cognition predicted more surrender.",imp:"Ask for the user's own answer and confidence before showing the AI's."},
+ {study:"How AI impacts skill formation",by:"Shen & Tamkin, Anthropic",u:"https://www.anthropic.com/research/AI-assistance-coding-skills",year:2026,domain:"Software",design:"Experiment (RCT)",n:52,f:"AI group 50% vs. 67% on the follow-up quiz. Largest gap in debugging. No significant time saved. Conceptual-question users kept more skill.",imp:"Favour explain-why interactions over generate-code ones when the user is learning."},
+ {study:"Generative AI without guardrails can harm learning",by:"Bastani et al., PNAS",u:"https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education/",year:2025,domain:"Education",design:"Experiment (RCT)",n:1000,f:"Plain GPT: +48% practice, −17% exam. Guarded tutor: +127% practice, no exam penalty.",imp:"Guardrails work. Build a learning mode that hints rather than answers."},
+ {study:"Thinking less, trusting more (Why Johnny can't think)",by:"Choudhuri et al., Oregon State",u:"https://arxiv.org/abs/2601.22430",year:2026,domain:"Education",design:"Survey",n:299,f:"Trusting, routine use is linked to lower reflection and critical thinking. Tech-savvy, risk-tolerant students are most affected.",imp:"Target power users, not just novices. Track habits over weeks."},
+ {study:"Impact of GenAI on critical thinking",by:"Lee et al., Microsoft Research & CMU, CHI 2025",u:"https://www.microsoft.com/en-us/research/publication/the-impact-of-generative-ai-on-critical-thinking-self-reported-reductions-in-cognitive-effort-and-confidence-effects-from-a-survey-of-knowledge-workers/",year:2025,domain:"Workplace",design:"Survey",n:319,f:"Confidence in AI goes with less critical thinking, self-confidence with more. Effort shifts to verifying and integrating.",imp:"Build self-confidence and make verification a first-class step."},
+ {study:"AI tools in society",by:"Gerlich, Societies",u:"https://doi.org/10.3390/soc15010006",year:2025,domain:"General",design:"Survey",n:666,f:"Heavier AI use is correlated with lower critical-thinking scores, mediated by offloading. Effect strongest in younger people.",imp:"Correlational, so cite with care. Supports age-aware onboarding."},
+ {study:"Your brain on ChatGPT",by:"Kosmyna et al., MIT Media Lab",u:"https://www.media.mit.edu/publications/your-brain-on-chatgpt/",year:2025,domain:"Writing",design:"Experiment (preprint)",n:54,f:"The LLM group showed the weakest EEG connectivity and poor recall. Writing unaided first, then using AI, went better than the reverse.",imp:"Hypothesis first: draft before prompting."},
+ {study:"Eight narratives of AI harm reviewed",by:"Summerfield et al., Nature Human Behaviour",u:"https://aiweekly.co/alerts/uk-aisi-review-finds-limited-evidence-for-ai-harm-narratives",year:2026,domain:"General",design:"Review",n:null,f:"Limited evidence for the strongest claims, including cognitive decline. Research is still early.",imp:"Avoid fear marketing. Claim task-level, measurable benefits."},
+ {study:"Report of the Ad Hoc Committee on AI Use",by:"MIT",u:"https://web.mit.edu/files/AI-Committee-Final-Report.pdf",year:2026,domain:"Education",design:"Report",n:null,f:"Efficiency pressure pushes students to automate work. Productive struggle remains key. Recommends every class post an AI policy.",imp:"Let teams set explicit AI-use policies that the tool enforces gently."},
+ {study:"What Employers Value 2026",by:"Lumina Foundation & Gallup",u:"https://news.gallup.com/poll/716915/changing-hiring-human-skills-valued.aspx",year:2026,domain:"Workplace",design:"Survey",n:2500,f:"68% rate critical thinking very important vs. 30% for AI tools. Critical thinking is the hardest skill to find.",imp:"Employer buyer story: evidence of judgement, not just usage."},
+ {study:"Video intervention on cognitive offloading",by:"Course experiment, Chronicle of Higher Ed.",u:"https://www.chronicle.com/article/are-students-turning-away-from-ai",year:2026,domain:"Education",design:"Experiment (RCT)",n:773,f:"Watching and discussing a video on offloading didn't change AI use on the next essay (43% vs 45%).",imp:"Awareness isn't enough. Nudges must sit inside the workflow."},
+ {study:"Harvard linear algebra AI pilot",by:"Kelly, Kestin et al. (NYT)",u:"https://www.thestar.com.my/tech/tech-news/2026/12/05/ai-can-do-the-math-for-you-can-it-teach-you-to-do-it-yourself",year:2026,domain:"Education",design:"Pilot",n:24,f:"The human-tutor group appeared to outperform. AI users saved no time because they attempted first and checked with AI. Data is messy.",imp:"Make attempt-then-check the default and keep it fast."},
+ {study:"EEF trials on AI and cognitive offloading",by:"Education Endowment Foundation",u:"https://www.edtechinnovationhub.com/news/eef-recruits-schools-to-test-what-students-learn-and-remember-after-using-ai",year:2026,domain:"Education",design:"Trial (ongoing)",n:null,f:"Three RCTs in English secondary schools comparing guided AI, standard chatbots and no AI on delayed recall. Recruiting now.",imp:"Watch for results. Adopt delayed retention as a product metric."}
+];
+T.forEach(t=>t.rank=R[t.design]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label={3:"●●● Strong",2:"●●○ Moderate",1:"●○○ Limited",0:"○○○ Early"};
+let sortK="year",dir=-1,dom="All",q="";
+const doms=["All",...new Set(T.map(t=>t.domain))];
+const chips=document.getElementById('chips');
+chips.innerHTML=doms.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${d==="All"}">${esc(d)}</button>`).join('')+'<input id="q" type="search" placeholder="Search studies" aria-label="Search studies">';
+document.getElementById('trackCount').textContent=T.length;
+const body=document.querySelector('#tk tbody');
+function render(){
+  const rows=T.filter(t=>(dom==="All"||t.domain===dom)&&(!q||(t.study+t.by+t.f+t.imp).toLowerCase().includes(q))).sort((a,b)=>{const x=a[sortK]??-1,y=b[sortK]??-1;return (x>y?1:x<y?-1:0)*dir});
+  body.innerHTML=rows.map(t=>`<tr><td data-l="Study"><a class="t" href="${esc(t.u)}">${esc(t.study)}</a><br><span class="src">${esc(t.by)}</span></td><td data-l="Year" class="n">${t.year}</td><td data-l="Domain">${esc(t.domain)}</td><td data-l="Design">${esc(t.design)}</td><td data-l="N" class="n">${t.n?(t.n===1000?"~1,000":t.n===24?"~24":t.n.toLocaleString("en-US")):"—"}</td><td data-l="Finding">${esc(t.f)}</td><td data-l="Strength" class="str">${label[t.rank]}</td><td data-l="Implication" class="imp">${esc(t.imp)}</td></tr>`).join('');
+  document.getElementById('none').hidden=rows.length>0;
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;dom=b.dataset.d;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+document.querySelectorAll('#tk th button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;dir=sortK===k?-dir:(k==="study"||k==="domain"||k==="design"?1:-1);sortK=k;render()}));
+render();
+
+const P=[
+ {h:"1. Hypothesis first",p:"Before a prompt goes out on a high-stakes task, the user jots a one-line answer or outline. The AI's reply is then shown next to it.",e:"MIT Media Lab: writing unaided first, then using AI, beat the reverse. Shaw & Nave: a prior answer protects against adopting a wrong one."},
+ {h:"2. Confidence check",p:"A one-tap rating of how sure you are, before and after reading the AI output, building a personal calibration curve over time.",e:"Shaw & Nave: AI raised confidence even after errors. Lee et al.: self-confidence predicts critical thinking."},
+ {h:"3. Explain it back",p:"For code and analysis, a short prompt to restate the core logic in your own words before accepting it. Flags answers you couldn't reconstruct.",e:"Anthropic RCT: learners who sought explanations kept more skill; debugging suffered most for delegators."},
+ {h:"4. Learning mode with guardrails",p:"When the user is new to a domain, the assistant gives hints and questions instead of full solutions, with a clear switch to turn it off.",e:"Bastani et al.: the guarded tutor removed the 17% exam penalty."},
+ {h:"5. Acceptance-rate mirror",p:"A private weekly view: how often you accepted output unedited, verified it, or pushed back, broken down by task type.",e:"Choudhuri et al.: routine, trusting use compounds into a cognitive-debt cycle that users don't notice."},
+ {h:"6. A friction budget",p:"Nudges appear only where stakes, novelty or low confidence are high. Everything routine stays frictionless.",e:"Course experiment: awareness alone did nothing. HITL commentary: blanket review turns into rubber-stamping."}
+];
+document.getElementById('prin').innerHTML=P.map(x=>`<div><div><h3>${x.h}</h3><p>${x.p}</p></div><p class="ev">${x.e}</p></div>`).join('');
+
+const views=["home","pillar","digest-1","tracker","deep-dive-1","build-log-1"];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==="#"+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
